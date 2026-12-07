@@ -1,0 +1,6 @@
+# 架空のブランド辞書。name が正規表記、patterns が表記ゆれの検出パターン。
+brands:
+  - name: Example Mills
+    patterns: ['example[ -]mills?']
+  - name: Example Works
+    patterns: ['example[ -]works?']

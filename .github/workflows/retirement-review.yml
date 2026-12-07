@@ -1,0 +1,62 @@
+name: 退役予定の確認
+
+on:
+  schedule:
+    # 毎月1日 09:00 JST
+    - cron: "0 0 1 * *"
+  workflow_dispatch:
+    inputs:
+      base_date:
+        description: "基準日（YYYY-MM-DD）。空欄で当日を使用"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: retirement-review
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    env:
+      TZ: Asia/Tokyo
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r test/requirements.txt
+      - name: 退役レポートの生成
+        id: report
+        env:
+          BASE_DATE: ${{ inputs.base_date }}
+        run: |
+          base_date="${BASE_DATE:-$(date +%F)}"
+          python scripts/retirement_report.py --base-date "$base_date"
+          cat retirement-report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Issue通知の作成または更新
+        if: vars.PUBLISH_RETIREMENT_ISSUE == 'true' && steps.report.outputs.count != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE_TITLE: "[定期確認] 退役予定アイテム"
+        run: |
+          issue_number="$(
+            gh issue list --state open --search "\"$ISSUE_TITLE\" in:title" \
+              --json number,title |
+              jq -r --arg title "$ISSUE_TITLE" '[.[] | select(.title == $title)] | first | .number // empty'
+          )"
+          if [ -n "$issue_number" ]; then
+            gh issue edit "$issue_number" --body-file retirement-report.md
+            gh issue comment "$issue_number" --body "月次レポートを更新しました。"
+          else
+            gh issue create --title "$ISSUE_TITLE" --body-file retirement-report.md
+          fi

@@ -1,0 +1,75 @@
+# サンプル専用。ブランド、品名、日付、在庫確認先はすべて架空のデモデータ。
+_instructions:
+  data_interpretation:
+    profile: コーディネートの希望と見直しルール。
+    items: 現在の所有品。手持ちコーディネートの提案にはここを使う。
+    wishlist: 未購入の候補。購入が確定したら同じIDでitemsに移す。
+
+profile:
+  style_preferences:
+    themes: [休日の街歩き, 旅行]
+    priorities: [重ね着しやすい, 自宅で洗える]
+  closet_capacity_policy:
+    bottoms:
+      summer_main_max: 2
+  wishlist_policy:
+    first_tier_inventory_valid_days: 30
+
+items:
+  tops:
+    - id: a01
+      name: コットンボーダーT
+      brand: Example Mills
+      color: オフホワイト
+      season: [春, 夏]
+      retirement_year: "2025年11月"
+    - id: a02
+      name: クルーネックカーディガン
+      brand: Example Mills
+      color: ネイビー
+      season: [秋, 冬]
+      retirement_year: "2025年12月"
+  bottoms:
+    - id: a03
+      name: イージーチノ
+      brand: Example Works
+      color: オリーブ
+      season: [春, 夏, 秋]
+      capacity_role: main
+      retirement_year: "2027年5月"
+    - id: a04
+      name: スウェットパンツ
+      brand: Example Mills
+      color: グレー
+      season: [夏, 秋]
+      capacity_role: home
+      retirement_year: 2027
+  shoes:
+    - id: a05
+      name: プレーンレザーシューズ
+      brand: Example Works
+      color: ダークブラウン
+      season: [春, 夏, 秋, 冬]
+      retirement_year: null
+      retirement_exempt: true
+
+wishlist:
+  light_outerwear:
+    - id: w01
+      tier: 一軍
+      reviewed_at: "2025-11-20"
+      name: ナイロンシャツジャケット
+      brand: Example Works
+      color: スレートブルー
+      availability:
+        status: 在庫確認済み
+        checked_at: "2025-11-20"
+        sources:
+          - https://example.com/catalog/demo-jacket
+  shoes:
+    - id: w02
+      tier: 二軍
+      reviewed_at: "2025-11-20"
+      name: キャンバススリッポン
+      brand: Example Works
+      color: エクリュ
